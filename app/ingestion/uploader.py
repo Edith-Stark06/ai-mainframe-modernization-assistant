@@ -93,8 +93,23 @@ class FileUploader:
         Raises:
             OSError: If the file cannot be written (e.g. permissions,
                      full disk).
+            ValueError: If *filename* would resolve to a path outside
+                        *workspace_path* (path traversal attempt).
         """
-        dest = workspace_path / filename
+        workspace_root = workspace_path.resolve()
+        dest = (workspace_path / filename).resolve()
+        try:
+            dest.relative_to(workspace_root)
+        except ValueError:
+            logger.warning(
+                "FileUploader: rejected path traversal attempt via "
+                "filename '{}' (resolved to '{}').",
+                filename,
+                dest,
+            )
+            raise ValueError(
+                f"Filename '{filename}' resolves outside the workspace directory."
+            ) from None
         dest.write_bytes(content)
         logger.info(
             "FileUploader: saved '{}' ({} bytes) to '{}'.",

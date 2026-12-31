@@ -168,6 +168,58 @@ class TestValidateSize:
 
 
 # ---------------------------------------------------------------------------
+# Filename safety (path traversal) validation
+# ---------------------------------------------------------------------------
+
+
+class TestValidateFilenameSafe:
+    """Tests for :meth:`FileValidator.validate_filename_safe`."""
+
+    @pytest.mark.parametrize(
+        "filename",
+        [
+            "payroll.cbl",
+            "copybook.cpy",
+            "batch.jcl",
+            "archive.zip",
+            "a_b-c.123.txt",
+        ],
+    )
+    def test_plain_filenames_pass(
+        self, validator: FileValidator, filename: str
+    ) -> None:
+        """A plain basename must not raise."""
+        validator.validate_filename_safe(filename)  # should not raise
+
+    @pytest.mark.parametrize(
+        "filename",
+        [
+            "../evil.cbl",
+            "../../etc/passwd.cbl",
+            "..\\..\\windows\\evil.cbl",
+            "sub/dir/evil.cbl",
+            "sub\\dir\\evil.cbl",
+            "/etc/passwd.cbl",
+            "..",
+            "",
+        ],
+    )
+    def test_traversal_filenames_raise(
+        self, validator: FileValidator, filename: str
+    ) -> None:
+        """A filename with a path separator or '..' segment must raise."""
+        with pytest.raises(ValidationException) as exc_info:
+            validator.validate_filename_safe(filename)
+        assert exc_info.value.error_code == "VALIDATION_ERROR"
+
+    def test_error_details_contain_filename(self, validator: FileValidator) -> None:
+        """ValidationException details must include the offending filename."""
+        with pytest.raises(ValidationException) as exc_info:
+            validator.validate_filename_safe("../evil.cbl")
+        assert exc_info.value.details["filename"] == "../evil.cbl"
+
+
+# ---------------------------------------------------------------------------
 # Duplicate filename validation
 # ---------------------------------------------------------------------------
 
