@@ -16,7 +16,7 @@
 
 ### 🚀 Building the Next Generation AI Platform for Mainframe Modernization
 
-Enterprise backend for parsing COBOL, building dependency graphs, extracting business rules, generating Java, and assisting modernization using Large Language Models. JCL files and copybooks are inventoried and cross-referenced; a JCL parser and copybook expansion are not implemented yet (see [Known Limitations](#-known-limitations)).
+Enterprise backend for parsing COBOL, building dependency graphs, extracting business rules, generating Java, and assisting modernization using Large Language Models. JCL files are parsed into an AST and copybooks are expanded inline before COBOL analysis, in addition to being inventoried and cross-referenced (see [Known Limitations](#-known-limitations) for scope boundaries).
 
 </div>
 
@@ -246,10 +246,10 @@ scripts/              dataset, benchmark, evaluation and training tools
 - ✅ COBOL Lexer
 - ✅ COBOL Parser and AST
 - ✅ Semantic Analysis and IR
-- 🚧 Copybook Resolver (COPY references are detected, not expanded)
-- 🚧 JCL Parser (JCL files are inventoried, not parsed)
+- ✅ Copybook Resolver (`COPY ... REPLACING` expanded inline before parsing; see [Known Limitations](#-known-limitations) for scope)
+- ✅ JCL Parser (`JOB`/`EXEC`/`DD` statements parsed into an AST; see [Known Limitations](#-known-limitations) for scope)
 - ✅ Fixed-format source (sequence area, `*`/`/`/`D` indicator lines, columns 73-80) is detected and normalized in place before lexing, so diagnostic positions stay exact
-- 🚧 Continuation lines (`-` in column 7) are not supported
+- ✅ Continuation lines (`-` in column 7) for nonnumeric literals are spliced across the line break (see `docs/FIXED_FORMAT_CONTINUATION_LINES.md`)
 
 ---
 
@@ -292,10 +292,10 @@ scripts/              dataset, benchmark, evaluation and training tools
 | Java Generation | ✅ |
 | AI Modernization (RAG / LLM) | ✅ (needs a configured LLM backend for generative answers) |
 | Streamlit UI | ✅ |
-| JCL Parser | 🚧 |
-| Copybook Expansion | 🚧 |
+| JCL Parser | ✅ (`JOB`/`EXEC`/`DD`; see limitations) |
+| Copybook Expansion | ✅ (see limitations) |
 | Fixed-format Source Normalization in Pipeline | ✅ |
-| Continuous Integration | 🚧 |
+| Continuous Integration | ✅ |
 
 ---
 
@@ -324,11 +324,12 @@ Tests are self-contained: git-ignored dataset splits (`train.jsonl`, `validation
 
 # ⚠️ Known Limitations
 
-- **Fixed-format COBOL.** Format detection and position-preserving normalization run inside `AnalysisService` (see `docs/FIXED_FORMAT_NORMALIZATION.md`). Not covered: continuation lines (`-` in column 7, reported as a lexer error), fixed-format files with fewer than five non-empty lines (the detector cannot decide, so they are analyzed as written), and `>>SOURCE` directives. Files that use lines wider than 80 columns are recognized and never truncated.
-- **JCL and copybooks.** JCL is not parsed and `COPY` members are not expanded.
+- **Fixed-format COBOL.** Format detection and position-preserving normalization run inside `AnalysisService` (see `docs/FIXED_FORMAT_NORMALIZATION.md`). Continuation lines (`-` in column 7) are supported for nonnumeric literal splicing (see `docs/FIXED_FORMAT_CONTINUATION_LINES.md`); numeric-literal and identifier continuation across a line break are not. `>>SOURCE FREE`/`>>SOURCE FIXED` compiler directives switch the detected format; no other `>>` directive (`>>IF`, `>>DEFINE`, `>>CALL` — conditional compilation) is recognized. Not covered: fixed-format files with fewer than five non-empty lines (the detector cannot decide, so they are analyzed as written). Files that use lines wider than 80 columns are recognized and never truncated.
+- **JCL.** `JOB`/`EXEC`/`DD` statements, continuation lines, comments and in-stream data are parsed into an AST (`app/jcl`). `PROC`/`PEND`, conditional JCL (`IF`/`THEN`/`ELSE`/`ENDIF`), `SET`, `INCLUDE` and `OUTPUT` are captured verbatim but not interpreted, and an `EXEC PGM=`/`EXEC PROC=` target is not resolved to the actual COBOL program or procedure library member.
+- **Copybooks.** `COPY ... REPLACING` is expanded inline before parsing (`app/parser/resolver/copybook.py`). Only the pseudo-text `==old== BY ==new==` form of `REPLACING` is supported, not the identifier-by-identifier or literal-by-literal forms; the standalone `REPLACE` statement is not supported; and a diagnostic raised inside expanded copybook content reports its line number from the flattened source, not the copybook's own file and line.
 - **Unsupported COBOL constructs.** Constructs the parser does not model are reported as `SYN1xx` / `SYN2xx` diagnostics rather than silently accepted; the generated Java for such programs is not guaranteed to be complete.
 - **Generative AI.** Explanation and chat features need a configured hosted backend (NVIDIA NIM or Anthropic); without one the API returns `LLM_PROVIDER_NOT_CONFIGURED`.
-- **CI.** There is no continuous-integration workflow in the repository yet; run the four commands above locally before committing.
+- **CI.** `.github/workflows/ci.yml` runs black, ruff, mypy and pytest against every push and pull request to `main`; still run the four commands locally first so a failure surfaces before you push.
 
 ---
 
