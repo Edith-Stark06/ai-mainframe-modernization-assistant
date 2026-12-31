@@ -106,6 +106,25 @@ class TestWorkspaceManagerGet:
         retrieved = manager.get(record.workspace_id)
         assert retrieved.path == record.path
 
+    def test_get_rejects_path_traversal_workspace_id(
+        self, manager: WorkspaceManager, tmp_path: Path
+    ) -> None:
+        """A traversal-style workspace_id must raise the same exception as an
+        unknown workspace, instead of escaping the workspace root."""
+        outside_marker = tmp_path.parent / "outside-secret.txt"
+        outside_marker.write_text("should never be reachable")
+
+        with pytest.raises(ResourceNotFoundException):
+            manager.get("../outside-secret.txt")
+
+    def test_get_round_trips_real_workspace(self, manager: WorkspaceManager) -> None:
+        """A real workspace created via create() must still round-trip
+        correctly through get() after the UUID validation was added."""
+        record = manager.create()
+        retrieved = manager.get(record.workspace_id)
+        assert retrieved.workspace_id == record.workspace_id
+        assert retrieved.path == record.path
+
 
 # ---------------------------------------------------------------------------
 # Deletion tests
@@ -166,3 +185,21 @@ class TestWorkspaceManagerPath:
         record = manager.create()
         p = manager.workspace_path(record.workspace_id)
         assert p.name == record.workspace_id
+
+    def test_workspace_path_rejects_path_traversal_workspace_id(
+        self, manager: WorkspaceManager
+    ) -> None:
+        """A traversal-style workspace_id must raise ResourceNotFoundException
+        rather than resolving a path outside the workspace root."""
+        with pytest.raises(ResourceNotFoundException):
+            manager.workspace_path("../../etc/passwd")
+
+    def test_workspace_path_round_trips_real_workspace(
+        self, manager: WorkspaceManager
+    ) -> None:
+        """A real workspace created via create() must still round-trip
+        correctly through workspace_path() after the UUID validation was
+        added."""
+        record = manager.create()
+        p = manager.workspace_path(record.workspace_id)
+        assert p == Path(record.path).resolve()

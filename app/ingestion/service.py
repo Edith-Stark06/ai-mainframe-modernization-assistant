@@ -129,9 +129,11 @@ class IngestionService:
         self._validator.validate_no_duplicates([fn for fn, _ in file_data])
 
         # ------------------------------------------------------------------
-        # Step 3: Per-file validation (extension, empty, size).
+        # Step 3: Per-file validation (filename safety, extension, empty,
+        #         size).
         # ------------------------------------------------------------------
         for filename, content in file_data:
+            self._validator.validate_filename_safe(filename)
             self._validator.validate_extension(filename)
             self._validator.validate_not_empty(content, filename)
             self._validator.validate_size(content, filename)

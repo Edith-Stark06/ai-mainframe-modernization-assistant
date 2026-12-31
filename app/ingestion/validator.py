@@ -7,6 +7,8 @@ Purpose:
 
 Responsibilities:
     - Validate file extension against the supported set.
+    - Validate that the filename is a plain basename with no path
+      traversal (no ``/``, ``\\``, or ``..`` segments).
     - Validate that the file is not empty (zero bytes).
     - Validate that the file does not exceed the configured size limit.
     - Validate that no duplicate filenames exist within a single request.
@@ -34,6 +36,8 @@ Author:
 Project:
     AI-Powered Mainframe Modernization Assistant
 """
+
+from pathlib import PurePosixPath
 
 from app.core.config import settings
 from app.core.exceptions import ValidationException
@@ -159,6 +163,46 @@ class FileValidator:
             filename,
             size,
         )
+
+    def validate_filename_safe(self, filename: str) -> None:
+        """
+        Validate that *filename* is a plain basename with no path traversal.
+
+        Rejects any filename containing a path separator (``/`` or ``\\``),
+        a ``..`` path segment, or that otherwise does not equal its own
+        basename. This prevents a crafted client-supplied filename from
+        causing :class:`app.ingestion.uploader.FileUploader` to write
+        outside the destination workspace directory.
+
+        Args:
+            filename: The original filename supplied by the client.
+
+        Raises:
+            ValidationException: If the filename is unsafe.
+
+        Examples:
+            >>> validator = FileValidator()
+            >>> validator.validate_filename_safe("payroll.cbl")  # passes
+            >>> validator.validate_filename_safe("../../etc/passwd")  # raises
+        """
+        normalized = filename.replace("\\", "/")
+        is_unsafe = (
+            "/" in normalized
+            or ".." in PurePosixPath(normalized).parts
+            or PurePosixPath(normalized).name != filename
+            or not filename
+            or filename in (".", "..")
+        )
+        if is_unsafe:
+            logger.warning("FileValidator: unsafe filename rejected: '{}'.", filename)
+            raise ValidationException(
+                message=(
+                    f"Filename '{filename}' is not allowed. Filenames must "
+                    "be a plain name with no path separators or '..' segments."
+                ),
+                details={"filename": filename},
+            )
+        logger.debug("FileValidator: filename '{}' is safe.", filename)
 
     def validate_no_duplicates(self, filenames: list[str]) -> None:
         """

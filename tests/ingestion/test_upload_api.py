@@ -14,6 +14,7 @@ Project:
 
 import io
 import zipfile
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -284,3 +285,60 @@ class TestUploadEndpointValidationErrors:
             files=[("files", ("bad.docx", b"x", "text/plain"))],
         )
         assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+# ---------------------------------------------------------------------------
+# Path traversal rejection tests
+# ---------------------------------------------------------------------------
+
+
+class TestUploadEndpointPathTraversal:
+    """Tests that a crafted traversal filename is rejected, not written."""
+
+    @pytest.mark.parametrize(
+        "filename",
+        [
+            "../evil.cbl",
+            "../../evil.cbl",
+            "..\\..\\evil.cbl",
+            "sub/dir/evil.cbl",
+        ],
+    )
+    def test_traversal_filename_returns_422(
+        self, client: TestClient, filename: str
+    ) -> None:
+        """A traversal filename must be rejected with HTTP 422, not written."""
+        response = client.post(
+            "/api/v1/upload",
+            files=[("files", (filename, _COBOL, "text/plain"))],
+        )
+        assert response.status_code == 422
+        assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+    def test_normal_filename_still_uploads_inside_workspace(
+        self, client: TestClient, tmp_path_factory: pytest.TempPathFactory
+    ) -> None:
+        """A normal filename must still upload successfully as before."""
+        from app.core.config import settings
+
+        response = client.post(
+            "/api/v1/upload",
+            files=[("files", ("normal.cbl", _COBOL, "text/plain"))],
+        )
+        assert response.status_code == 200
+        body = response.json()
+        workspace_id = body["workspace_id"]
+        workspace_root = Path(settings.workspace_dir).resolve()
+        dest = (workspace_root / workspace_id / "normal.cbl").resolve()
+        assert dest.exists()
+        assert dest.is_relative_to(workspace_root)
+
+    def test_zip_with_normal_members_unaffected(self, client: TestClient) -> None:
+        """A ZIP with only normal members must still be ingested as before."""
+        zip_bytes = _make_zip({"payroll.cbl": _COBOL, "batch.jcl": _JCL})
+        response = client.post(
+            "/api/v1/upload",
+            files=[("files", ("archive.zip", zip_bytes, "application/zip"))],
+        )
+        assert response.status_code == 200
+        assert response.json()["total_files"] == 2
