@@ -70,6 +70,17 @@ target-version = ["py312"]
 [tool.ruff]
 line-length = 88
 
+[tool.mypy]
+# `peft` ships only in the optional `training` extra (see `dependencies`
+# above) and is imported lazily, inside TransformersLoRABackend.train(),
+# so most environments -- including CI's default install -- never have it
+# on disk. mypy still resolves every reachable import regardless of where
+# it sits in a function body, so without this override a routine `mypy app`
+# run fails anywhere `training` wasn't explicitly installed.
+[[tool.mypy.overrides]]
+module = "peft.*"
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
