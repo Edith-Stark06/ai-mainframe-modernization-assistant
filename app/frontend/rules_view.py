@@ -14,6 +14,7 @@ from typing import Any, Dict, List, Optional
 import streamlit as st
 
 from app.frontend.components import section_header, selectable_table, stat_row
+from app.frontend.design import ui
 
 __all__ = ["render_business_rules", "SEVERITY_TO_STATUS"]
 
@@ -81,7 +82,13 @@ def render_business_rules(
         return
     if intelligence is None:
         section_header("Business Rules", eyebrow="Analyze")
-        st.info("Run analysis from the sidebar to extract business rules.")
+        ui.render(
+            ui.empty_state(
+                "list",
+                "No business rules yet",
+                "Run analysis from the sidebar to extract business rules.",
+            )
+        )
         return
 
     rules: List[Dict[str, Any]] = intelligence.get("business_rules", [])

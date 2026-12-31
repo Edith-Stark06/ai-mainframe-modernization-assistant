@@ -30,6 +30,7 @@ from app.frontend.components import (
     selectable_table,
     subsection,
 )
+from app.frontend.design import ui
 
 __all__ = ["render_dependencies"]
 
@@ -206,7 +207,13 @@ def render_dependencies(
         return
     if analysis is None:
         section_header("Dependencies", eyebrow="Analyze")
-        st.info("Run analysis from the sidebar to explore dependencies.")
+        ui.render(
+            ui.empty_state(
+                "search",
+                "Not analysed yet",
+                "Run analysis from the sidebar to explore dependencies.",
+            )
+        )
         return
 
     deps: List[Dict[str, Any]] = analysis.get("dependencies", [])

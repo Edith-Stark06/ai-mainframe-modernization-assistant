@@ -111,7 +111,13 @@ def render_architecture(
         return
     if architecture_response is None:
         section_header("Architecture", eyebrow="Analyze")
-        st.info("Run analysis from the sidebar to derive an architecture.")
+        ui.render(
+            ui.empty_state(
+                "search",
+                "Not analysed yet",
+                "Run analysis from the sidebar to derive an architecture.",
+            )
+        )
         return
 
     if not architecture_response.get("available"):
