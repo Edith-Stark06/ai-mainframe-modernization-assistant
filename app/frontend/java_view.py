@@ -18,6 +18,7 @@ from typing import Any, Dict, Optional
 import streamlit as st
 
 from app.frontend.components import section_header, status_matrix
+from app.frontend.design import ui
 from app.frontend.theme import status_pill
 
 __all__ = ["render_java_view"]
@@ -39,7 +40,13 @@ def render_java_view(
         st.error(error)
         return
     if java_response is None:
-        st.info("Run analysis from the sidebar to generate Java.")
+        ui.render(
+            ui.empty_state(
+                "file",
+                "No Java generated yet",
+                "Run analysis from the sidebar to generate Java.",
+            )
+        )
         return
 
     if not java_response.get("available"):

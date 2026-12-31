@@ -4,10 +4,11 @@ Phase 12 — the logged-out landing experience.
 Composition follows the approved design reference: a quiet top nav, a
 two-column hero (copy + CTA on the left, the mainframe -> AI Core ->
 modern-architecture diagram on the right), and three restrained
-Understand / Transform / Validate cards below. The diagram here always
-renders in ``mode="concept"`` (see ``mainframe.py``) -- it illustrates
-the product idea, not a specific analyzed program, since no workspace
-exists yet at this point in the flow.
+Understand / Transform / Validate cards below. The hero visual and the
+rest of the page markup are self-contained HTML/SVG defined in
+``landing_template.py`` and rendered via ``st.components.v1.html`` --
+it illustrates the product idea, not a specific analyzed program,
+since no workspace exists yet at this point in the flow.
 """
 
 from __future__ import annotations

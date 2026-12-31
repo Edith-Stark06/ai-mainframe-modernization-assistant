@@ -129,7 +129,13 @@ def render_report(report: Optional[Dict[str, Any]], *, error: Optional[str]) -> 
         return
     if report is None:
         section_header("Modernization Assessment", eyebrow="Validate")
-        st.info("Run analysis from the sidebar to generate a report.")
+        ui.render(
+            ui.empty_state(
+                "file",
+                "No report yet",
+                "Run analysis from the sidebar to generate a report.",
+            )
+        )
         return
 
     section_header(
