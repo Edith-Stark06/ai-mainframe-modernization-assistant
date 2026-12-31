@@ -114,7 +114,8 @@ Content genuinely changes, so `MMIM_GENERATOR_VERSION_V25` was added and `data/d
 
 ## 9. Remaining gaps (deliberately not addressed)
 
-* Continuation lines (`-` in column 7) are unsupported: a continued literal fails with `LexerError`.
+* Continuation lines (`-` in column 7) are implemented at the lexer layer (not this stage):
+  see `docs/FIXED_FORMAT_CONTINUATION_LINES.md` (task #stage43).
 * Files with fewer than 5 non-empty lines get `UNKNOWN` from the detector and are not normalized.
 * `>>SOURCE FREE`/`>>SOURCE FIXED` directives are not consumed by the lexer.
 * A genuine card image whose code fills column 72 and whose identification area abuts it is classified wide-margin
