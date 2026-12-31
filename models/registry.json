@@ -1,4 +1,35 @@
 {
-  "schema_version": "p7-registry-v1",
-  "models": []
+  "models": [
+    {
+      "base_model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "benchmark_evaluation": null,
+      "checkpoint": {
+        "backend": "transformers-lora",
+        "base_model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+        "checkpoint_hash": "d00fdb54efb7b56ee375fb6d9db29ab7f95c298938a8650a16fc8228c8feb1bd",
+        "checkpoint_path": "D:\\Documents\\Projects\\mainframe-modernization-assistant\\reports\\training-runs\\mmim-v2-smol-run1\\checkpoint",
+        "config_hash": "25bea781966490a72d0a01a7d7c3da9915231d9905e6bd37cce878702e61d9c3",
+        "dataset_manifest_hash": "fe35102e0bfca775cd1fa73fc95083eacf63c5b1c648617bef77bcecb4962afb",
+        "dataset_version": "mmim-v2",
+        "is_real_model": true,
+        "model_version": "smollm2-135m-instruct-ft-finetune-mmim-v2-smol-63478887",
+        "notes": "Real LoRA fine-tune via Hugging Face transformers+peft (CPU). base_model=HuggingFaceTB/SmolLM2-135M-Instruct run_id=mmim-v2-smol-run1 finished_at=2026-12-31T09:16:40Z",
+        "training_config_version": "finetune-mmim-v2-smol",
+        "training_run_id": "mmim-v2-smol-run1"
+      },
+      "config_hash": "25bea781966490a72d0a01a7d7c3da9915231d9905e6bd37cce878702e61d9c3",
+      "created_at": "2026-12-31T09:16:40Z",
+      "dataset_manifest_hash": "fe35102e0bfca775cd1fa73fc95083eacf63c5b1c648617bef77bcecb4962afb",
+      "dataset_version": "mmim-v2",
+      "decision": null,
+      "is_real_model": true,
+      "model_version": "smollm2-135m-instruct-ft-finetune-mmim-v2-smol-63478887",
+      "notes": "Real LoRA fine-tune via Hugging Face transformers+peft (CPU). base_model=HuggingFaceTB/SmolLM2-135M-Instruct run_id=mmim-v2-smol-run1 finished_at=2026-12-31T09:16:40Z",
+      "status": "TRAINED",
+      "training_config_version": "finetune-mmim-v2-smol",
+      "training_run_id": "mmim-v2-smol-run1",
+      "updated_at": "2026-12-31T09:16:40Z"
+    }
+  ],
+  "schema_version": "p7-registry-v1"
 }

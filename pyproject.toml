@@ -48,6 +48,17 @@ dev = [
     "ruff==0.15.20",
     "mypy==2.3.1"
 ]
+# Real LoRA fine-tuning (app.training.backend.TransformersLoRABackend).
+# torch/transformers are already pulled in transitively by
+# sentence-transformers; peft/accelerate/psutil are not, and are needed
+# only for `python -m scripts.training.train_model --backend transformers-lora`.
+# Pinned to the exact versions this was verified against (see the
+# top-of-file note on `dependencies`); not needed to run the API/UI.
+training = [
+    "peft==0.22.0",
+    "accelerate==1.16.0",
+    "psutil==7.2.2"
+]
 
 [tool.setuptools.packages.find]
 include = ["app*"]

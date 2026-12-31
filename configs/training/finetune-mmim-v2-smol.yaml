@@ -1,0 +1,68 @@
+# Real CPU LoRA fine-tune on the mmim-v2 instruction dataset.
+#
+#   python -m scripts.training.train_model --config configs/training/finetune-mmim-v2-smol.yaml \
+#       --backend transformers-lora [--register]
+#
+# `dataset_manifest_hash` pins the exact mmim-v2 corpus (351 examples,
+# generator mmim-gen-v27); the pipeline refuses to run if
+# data/dataset/mmim-v2/all.jsonl no longer hashes to this value.
+#
+# Base model is deliberately small (SmolLM2-135M-Instruct, ~135M params)
+# rather than the Qwen2.5-Coder-1.5B-Instruct used by finetune-v1.yaml:
+# the development machine this was authored on has no GPU and only
+# ~12GB total RAM (often ~2-3GB free), which cannot safely hold a 1.5B
+# model's weights plus CPU training activations. This config is a
+# genuine, real fine-tune (TransformersLoRABackend, not the mock
+# backend) sized to actually run on that hardware, not a claim that a
+# 135M model is sufficient for production use.
+#
+# max_sequence_length truncates the long tail of mmim-v2 examples. The
+# response (the expected_output JSON) is NEVER truncated -- a record is
+# skipped outright if its response alone does not fit, rather than
+# training on a cut-off target -- so this cap also decides how many
+# examples are trainable at all: measured against the real tokenizer,
+# 1024 keeps 135/226 (60%) train examples, 2048 keeps 179/226 (79%),
+# 3072 keeps 199/226 (88%) (median response length is 629 tokens, but
+# some structured-output tasks run past 10k). 2048 is chosen as the
+# balance between coverage and CPU step time on this hardware. Any
+# surviving example's PROMPT (never its response) is then truncated
+# from its LEFT end -- keeping the end of the COBOL source/question --
+# if prompt + response still doesn't fit. batch_size=1 with
+# gradient_accumulation_steps=8 (effective batch 8) keeps peak memory
+# to one example's activations at a time.
+
+training_config_version: finetune-mmim-v2-smol
+description: >-
+  Real LoRA fine-tune of a small instruct model on the mmim-v2 training
+  split, sized for CPU-only, memory-constrained hardware.
+
+base_model: HuggingFaceTB/SmolLM2-135M-Instruct
+tokenizer: HuggingFaceTB/SmolLM2-135M-Instruct
+method: lora
+
+dataset_version: mmim-v2
+dataset_manifest_hash: fe35102e0bfca775cd1fa73fc95083eacf63c5b1c648617bef77bcecb4962afb
+training_split: train
+max_training_examples: null
+
+random_seed: 42
+epochs: 3.0
+learning_rate: 0.0002
+batch_size: 1
+gradient_accumulation_steps: 8
+max_sequence_length: 2048
+warmup_ratio: 0.03
+weight_decay: 0.0
+lr_scheduler: cosine
+
+lora_r: 8
+lora_alpha: 16
+lora_dropout: 0.05
+lora_target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+
+evaluation_strategy: epoch
+checkpoint_strategy: epoch
