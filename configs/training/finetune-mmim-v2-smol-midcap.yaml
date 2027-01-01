@@ -1,0 +1,60 @@
+# Mid-capacity real CPU LoRA fine-tune on the mmim-v2 instruction dataset --
+# same base model, dataset, prompt template, epoch count, and target
+# modules as finetune-mmim-v2-smol.yaml (mmim-v2-smol-run1/run2), only
+# lora_r/lora_alpha doubled (8->16, 16->32). A cheaper, lower-memory
+# middle ground than finetune-mmim-v2-smol-highcap.yaml, which crashed
+# ~28 minutes in (empty output dir, no completion summary -- "exited with
+# code 0" was misleading, since that was `tee`'s exit code in a
+# `python ... | tee log` pipeline, not Python's). Likely cause: the
+# highcap config's rank-32-across-7-modules adapter raised peak memory
+# enough to matter on a machine with only ~3.5GB free RAM and, at the
+# time, only ~4.1GB free on the C: drive Windows needs for pagefile
+# growth under memory pressure. This config keeps the footprint much
+# closer to the already-twice-successful finetune-mmim-v2-smol.yaml run
+# (same 4 attention-only target modules, same 3 epochs) while still
+# testing whether *some* extra LoRA capacity alone helps.
+#
+#   python -m scripts.training.train_model --config configs/training/finetune-mmim-v2-smol-midcap.yaml \
+#       --backend transformers-lora [--register]
+#
+# See docs/TRAINING_EVAL_PROMPT_MISMATCH.md for the run1/run2 context this
+# experiment follows on from.
+
+training_config_version: finetune-mmim-v2-smol-midcap
+description: >-
+  Mid-capacity real LoRA fine-tune of SmolLM2-135M-Instruct on the
+  mmim-v2 training split: rank 16 (up from 8), same 4 attention-only
+  target modules and 3 epochs as finetune-mmim-v2-smol.yaml. A lower
+  memory/disk footprint alternative to finetune-mmim-v2-smol-highcap.yaml
+  (rank 32, 7 modules, 6 epochs), which crashed on this machine.
+
+base_model: HuggingFaceTB/SmolLM2-135M-Instruct
+tokenizer: HuggingFaceTB/SmolLM2-135M-Instruct
+method: lora
+
+dataset_version: mmim-v2
+dataset_manifest_hash: fe35102e0bfca775cd1fa73fc95083eacf63c5b1c648617bef77bcecb4962afb
+training_split: train
+max_training_examples: null
+
+random_seed: 42
+epochs: 3.0
+learning_rate: 0.0002
+batch_size: 1
+gradient_accumulation_steps: 8
+max_sequence_length: 2048
+warmup_ratio: 0.03
+weight_decay: 0.0
+lr_scheduler: cosine
+
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+
+evaluation_strategy: epoch
+checkpoint_strategy: epoch

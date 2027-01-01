@@ -161,18 +161,68 @@ well the prompt is aligned with evaluation. Both `run1` and `run2` are
 registered in `models/registry.json` with status `VALIDATED` and decision
 `INCONCLUSIVE`; neither is, or should be, `ADOPTED`.
 
-## 7. Remaining gaps (deliberately not attempted here)
+## 7. Follow-up: does more LoRA capacity help? (`highcap` crash, `midcap-run1`)
+
+Section 6's conclusion ("not enough capacity or data") predicts that simply
+giving the adapter more room should move the needle, without needing a
+different base model. Tested directly, cheaply, with no extra RAM risk
+(same `SmolLM2-135M-Instruct` base model throughout):
+
+**`finetune-mmim-v2-smol-highcap.yaml`** (`lora_r` 8→32, target modules
+widened from the 4 attention projections to all 7 Llama linear
+projections including MLP, `epochs` 3→6) **crashed** about 28 minutes in:
+empty output directory, no completion summary, no traceback in the log.
+"exited with code 0" was misleading — the run was piped through `tee`
+(`python ... | tee log`), and a shell pipeline's exit code is the *last*
+command's (`tee`, which always succeeds), not Python's. The likely cause:
+the C: drive had only ~4.1GB free (97% full) at the time, and this
+machine's RAM is already tight (~3.5GB free); a heavier adapter raises
+peak memory enough that Windows growing its pagefile on a nearly-full C:
+plausibly failed and force-killed the process. Lesson for future runs on
+this machine: pipe training output with `command; echo "EXIT:$?"`, never
+`command | tee log`, so a silent kill isn't mistaken for success — and
+check `df -h /c` before a heavier run.
+
+**`finetune-mmim-v2-smol-midcap.yaml`** (`lora_r` 8→16 only, alpha scaled
+to match, everything else — 4 attention-only target modules, 3 epochs —
+identical to the already-twice-successful `finetune-mmim-v2-smol.yaml`)
+completed cleanly. Result (`mmim-v2-smol-midcap-run1`, model version
+`smollm2-135m-instruct-ft-finetune-mmim-v2-smol-midcap-597e58ef`):
+
+| metric | run2 (rank 8) | midcap-run1 (rank 16) |
+|---|---|---|
+| final_window_mean_loss | 1.236 | 1.138 |
+| pass_rate | 0.0455 | 0.0455 |
+| hallucination_rate | 0.9545 | 0.9545 |
+| parse_failure_rate | 0.6364 | 0.5909 |
+
+Training loss improved modestly (more capacity does fit the training data
+a little better), and parse-failure rate moved in the right direction by
+exactly one example (14/22 → 13/22) — but every benchmark metric that
+matters for the adoption decision is unchanged or within noise for a
+22-example benchmark. Registered: `VALIDATED` / `INCONCLUSIVE`, same
+stated reason (parse-failure rate exceeds 0.25).
+
+**Conclusion of this follow-up:** doubling LoRA rank alone doesn't close
+the gap. This is consistent with Section 6 but sharpens it — the ceiling
+isn't "this specific LoRA config is too small," it's closer to "this base
+model + this amount of training data" as a pair. Three independent runs
+(`run1`, `run2`, `midcap-run1`) now agree on `INCONCLUSIVE` for the same
+underlying reason.
+
+## 8. Remaining gaps (deliberately not attempted here)
 
 - **A larger base model** (`configs/training/finetune-v1.yaml` already
   pins `Qwen2.5-Coder-1.5B-Instruct`) is the standard next lever for this
   class of problem, but that config's own comments already flag it as too
   large for this development machine's ~12GB RAM (often 2-3GB free) — not
-  attempted without separate hardware.
-- **More LoRA capacity or epochs on the same small model** (higher
-  `lora_r`, more `epochs`) is a cheaper next experiment but unlikely to
-  close a ~1.2 cross-entropy-loss gap by much on this little data; not
-  attempted here since it's a new, open-ended hyperparameter search rather
-  than a fix for a known, diagnosed bug.
+  attempted without separate hardware, and Section 7's `highcap` crash is
+  a concrete demonstration of that ceiling already biting at a much
+  smaller capacity increase.
+- **More training data** (more than 226 examples / 29 sources) was not
+  attempted — generating a meaningfully larger, still benchmark-disjoint
+  mmim-v2-style corpus is a separate, open-ended dataset-generation task,
+  not a training-config change.
 - **Chat-template formatting** (`tokenizer.apply_chat_template`) was
   considered and explicitly not changed: both training and inference
   already skip it consistently on both sides, so it is not a

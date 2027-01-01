@@ -1,0 +1,70 @@
+# Higher-capacity real CPU LoRA fine-tune on the mmim-v2 instruction
+# dataset -- same base model, dataset, and prompt template as
+# finetune-mmim-v2-smol.yaml (mmim-v2-smol-run1/run2), but with more LoRA
+# capacity and training, to test whether the small model was simply
+# undertrained rather than fundamentally too small.
+#
+#   python -m scripts.training.train_model --config configs/training/finetune-mmim-v2-smol-highcap.yaml \
+#       --backend transformers-lora [--register]
+#
+# Context (see docs/TRAINING_EVAL_PROMPT_MISMATCH.md): mmim-v2-smol-run1
+# and run2 both evaluated INCONCLUSIVE with an unchanged 0.64 parse-failure
+# rate, even after run2 fixed a real training/evaluation prompt-template
+# mismatch. run2's final_window_mean_loss was 1.236 -- still a high
+# cross-entropy loss, consistent with the rank-8 LoRA adapter (4 attention
+# projections only, 3 epochs) simply not having enough trainable capacity
+# or exposure to the data to reliably satisfy a JSON-schema instruction.
+# This config is the cheap, risk-free next experiment before considering a
+# larger base model (Qwen2.5-Coder-1.5B-Instruct, finetune-v1.yaml): it
+# stays on SmolLM2-135M-Instruct (no extra RAM risk on this ~12GB,
+# no-GPU machine) but widens the adapter to all 7 Llama linear
+# projections (attention + MLP) at 4x the rank, and doubles the epoch
+# count, to see whether more capacity alone moves the needle.
+#
+# `dataset_manifest_hash` pins the same mmim-v2 corpus as
+# finetune-mmim-v2-smol.yaml. max_sequence_length coverage is unaffected
+# by the larger adapter (the record-survival rule is gated on response
+# length only, which hasn't changed): 2048 still keeps 179/226 (79%) train
+# examples, matching finetune-mmim-v2-smol.yaml's measured figures.
+
+training_config_version: finetune-mmim-v2-smol-highcap
+description: >-
+  Higher-capacity real LoRA fine-tune of SmolLM2-135M-Instruct on the
+  mmim-v2 training split: rank 32 (up from 8) across all 7 Llama linear
+  projections (up from 4 attention-only), 6 epochs (up from 3). Tests
+  whether mmim-v2-smol-run1/run2's INCONCLUSIVE result was a capacity/
+  undertraining ceiling rather than a prompt or pipeline bug.
+
+base_model: HuggingFaceTB/SmolLM2-135M-Instruct
+tokenizer: HuggingFaceTB/SmolLM2-135M-Instruct
+method: lora
+
+dataset_version: mmim-v2
+dataset_manifest_hash: fe35102e0bfca775cd1fa73fc95083eacf63c5b1c648617bef77bcecb4962afb
+training_split: train
+max_training_examples: null
+
+random_seed: 42
+epochs: 6.0
+learning_rate: 0.0002
+batch_size: 1
+gradient_accumulation_steps: 8
+max_sequence_length: 2048
+warmup_ratio: 0.03
+weight_decay: 0.0
+lr_scheduler: cosine
+
+lora_r: 32
+lora_alpha: 64
+lora_dropout: 0.05
+lora_target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+  - gate_proj
+  - up_proj
+  - down_proj
+
+evaluation_strategy: epoch
+checkpoint_strategy: epoch
