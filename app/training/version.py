@@ -25,7 +25,7 @@ These are deliberately separate from the Phase 6 constants in
 from __future__ import annotations
 
 TRAINING_PIPELINE_VERSION: str = "phase7-train-v1"
-PREPROCESSING_VERSION: str = "p7-preproc-v1"
+PREPROCESSING_VERSION: str = "p7-preproc-v2"
 DECISION_POLICY_VERSION: str = "p7-decision-v1"
 REGISTRY_SCHEMA_VERSION: str = "p7-registry-v1"
 

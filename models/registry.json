@@ -80,6 +80,87 @@
       "training_config_version": "finetune-mmim-v2-smol",
       "training_run_id": "mmim-v2-smol-run1",
       "updated_at": "2026-12-31T20:15:35Z"
+    },
+    {
+      "base_model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "benchmark_evaluation": {
+        "baseline_model_version": "n/a",
+        "benchmark_content_hash": "df0ff3202f54bfaf1dabecb801bbb07506875d78b689d9c641a2dd461aa8a632",
+        "benchmark_version": "benchmark-v1",
+        "decision_policy_version": "p7-decision-v1",
+        "evaluation_mode": "raw",
+        "overall": {
+          "attribution_precision": {
+            "baseline": 0.0909,
+            "candidate": 0.0909,
+            "delta": 0.0,
+            "direction": "flat",
+            "higher_is_better": true,
+            "metric": "attribution_precision"
+          },
+          "attribution_recall": {
+            "baseline": 0.0909,
+            "candidate": 0.0909,
+            "delta": 0.0,
+            "direction": "flat",
+            "higher_is_better": true,
+            "metric": "attribution_recall"
+          },
+          "hallucination_rate": {
+            "baseline": 1.0,
+            "candidate": 0.9545,
+            "delta": -0.0455,
+            "direction": "better",
+            "higher_is_better": false,
+            "metric": "hallucination_rate"
+          },
+          "parse_failure_rate": {
+            "baseline": 0.0,
+            "candidate": 0.6364,
+            "delta": 0.6364,
+            "direction": "worse",
+            "higher_is_better": false,
+            "metric": "parse_failure_rate"
+          },
+          "pass_rate": {
+            "baseline": 0.4091,
+            "candidate": 0.0455,
+            "delta": -0.3636,
+            "direction": "worse",
+            "higher_is_better": true,
+            "metric": "pass_rate"
+          }
+        },
+        "rationale": [
+          "candidate parse-failure rate 0.64 exceeds 0.25; output is not reliably usable."
+        ]
+      },
+      "checkpoint": {
+        "backend": "transformers-lora",
+        "base_model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+        "checkpoint_hash": "3448930ca787e270b697f6e7965f332c93c364cab2c9f046cce86802a596cd9a",
+        "checkpoint_path": "D:\\Documents\\Projects\\mainframe-modernization-assistant\\reports\\training-runs\\mmim-v2-smol-run2\\checkpoint",
+        "config_hash": "973184a198a1e37de319da431aee6f247d09640db5bf155ee7c1baf6f2f979bf",
+        "dataset_manifest_hash": "fe35102e0bfca775cd1fa73fc95083eacf63c5b1c648617bef77bcecb4962afb",
+        "dataset_version": "mmim-v2",
+        "is_real_model": true,
+        "model_version": "smollm2-135m-instruct-ft-finetune-mmim-v2-smol-f4d98876",
+        "notes": "Real LoRA fine-tune via Hugging Face transformers+peft (CPU). base_model=HuggingFaceTB/SmolLM2-135M-Instruct run_id=mmim-v2-smol-run2 finished_at=2027-01-01T05:22:58Z",
+        "training_config_version": "finetune-mmim-v2-smol",
+        "training_run_id": "mmim-v2-smol-run2"
+      },
+      "config_hash": "973184a198a1e37de319da431aee6f247d09640db5bf155ee7c1baf6f2f979bf",
+      "created_at": "2027-01-01T05:22:59Z",
+      "dataset_manifest_hash": "fe35102e0bfca775cd1fa73fc95083eacf63c5b1c648617bef77bcecb4962afb",
+      "dataset_version": "mmim-v2",
+      "decision": "INCONCLUSIVE",
+      "is_real_model": true,
+      "model_version": "smollm2-135m-instruct-ft-finetune-mmim-v2-smol-f4d98876",
+      "notes": "Real LoRA fine-tune via Hugging Face transformers+peft (CPU). base_model=HuggingFaceTB/SmolLM2-135M-Instruct run_id=mmim-v2-smol-run2 finished_at=2027-01-01T05:22:58Z",
+      "status": "VALIDATED",
+      "training_config_version": "finetune-mmim-v2-smol",
+      "training_run_id": "mmim-v2-smol-run2",
+      "updated_at": "2027-01-01T05:26:24Z"
     }
   ],
   "schema_version": "p7-registry-v1"

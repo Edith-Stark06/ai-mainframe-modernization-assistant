@@ -7,6 +7,14 @@ report so results are reproducible and comparable across runs.
 Structured tasks are instructed to answer with a single JSON object; QA
 tasks are asked to include a ``citations`` array so source attribution
 can be scored.
+
+``_TASK_INSTRUCTIONS`` also covers the MMIM-dedicated task types (used
+by the mmim-v2 training corpus but never by the frozen benchmark, which
+only exercises the 8 Phase 6 task types above) so that
+:mod:`app.training.dataset` can import this single dict and render
+every training example with the exact prompt shape the model will see
+at evaluation time — see that module's ``_render_record`` for why this
+matters.
 """
 
 from __future__ import annotations
@@ -64,6 +72,40 @@ _TASK_INSTRUCTIONS = {
         '{"answer": {...}, "citations": [{"line": <n>, "claim_terms": ["..."]}]}. '
         "If the answer is not determinable from the source, reply "
         '{"answer": {"determinable": false}}.'
+    ),
+    # MMIM-dedicated task types (mmim-v2 training corpus only; never in
+    # the frozen benchmark). Key names match each type's actual
+    # ``expected_output`` top-level keys in data/dataset/mmim-v2/all.jsonl.
+    TaskType.PROGRAM_UNDERSTANDING: (
+        "Produce a structural summary of this program. Reply with a JSON "
+        'object {"program_id": "...", "paragraphs": [...], "variables": '
+        '[...], "external_calls": [...], "control_flow": {...}}.'
+    ),
+    TaskType.DEPENDENCY_REASONING: (
+        "Analyze the program's internal PERFORM and external CALL "
+        'dependencies. Reply with a JSON object {"internal_performs": '
+        '[...], "external_calls": [...], "dependencies": [...], '
+        '"coupling": {...}}.'
+    ),
+    TaskType.RISK_CLASSIFICATION: (
+        "Classify the modernization risks. Reply with a JSON object "
+        '{"highest_severity": "LOW|MEDIUM|HIGH|CRITICAL", "risk_count": '
+        '<n>, "risks": [...]}.'
+    ),
+    TaskType.MODERNIZATION_STRATEGY: (
+        "Recommend a 7Rs modernization strategy. Reply with a JSON "
+        'object {"primary": {"strategy": "..."}, "recommendations": '
+        "[...]}."
+    ),
+    TaskType.TRANSFORMATION_PLANNING: (
+        "Produce a target Java architecture and transformation plan. "
+        'Reply with a JSON object {"primary_strategy": "...", '
+        '"components": [...], "data_model": {...}}.'
+    ),
+    TaskType.VALIDATION_REASONING: (
+        "Derive a deterministic behavioral validation test suite. Reply "
+        'with a JSON object {"validation_status": "...", "test_count": '
+        '<n>, "tests": [...]}.'
     ),
 }
 
