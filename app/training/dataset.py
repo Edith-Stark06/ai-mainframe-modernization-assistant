@@ -195,21 +195,41 @@ def assert_no_benchmark_overlap(
 def _render_record(ex: DatasetExample) -> TrainingRecord:
     """Deterministically turn a #118 example into a prompt/response pair.
 
-    Versioned by ``PREPROCESSING_VERSION``. This is intentionally simple
-    and self-contained — the *evaluation* prompt (``p6-prompt-v1``) is a
-    separate concern owned by Phase 6.
+    Versioned by ``PREPROCESSING_VERSION``. The prompt deliberately reuses
+    the Phase 6 *evaluation* template (``app.evaluation.prompts``) —
+    system preamble, per-task JSON-schema instruction, ``## Your answer``
+    cue — instead of a bespoke training-only shape. An earlier version of
+    this function used a bare ``## Task\\n<task_type>`` prompt with no
+    instruction text; the model then never saw, during training, the
+    prompt shape it would actually be asked to answer at evaluation time,
+    which measurably hurt transfer (see docs/TRAINING_EVAL_PROMPT_MISMATCH.md).
+    Keeping the two templates in sync is a correctness requirement, not a
+    style choice — import the eval constants rather than re-deriving them.
     """
     import json
 
+    from app.evaluation.prompts import _SYSTEM, _TASK_INSTRUCTIONS
+
+    if ex.task_type not in _TASK_INSTRUCTIONS:
+        raise ValueError(
+            f"no training-prompt instruction registered for task type "
+            f"{ex.task_type.value!r} — add one to "
+            f"app.evaluation.prompts._TASK_INSTRUCTIONS"
+        )
+
     ctx = ex.input.context or {}
     question = str(ctx.get("question", "")).strip()
-    parts = [
-        f"## Task\n{ex.task_type.value}",
-        f"## Source: {ex.input.source_id}\n```cobol\n{ex.input.source.strip()}\n```",
-    ]
-    if question:
-        parts.append(f"## Question\n{question}")
-    prompt = "\n\n".join(parts) + "\n"
+    q_line = f"\n## Question\n{question}\n" if question else ""
+    context = (
+        f"## Source: {ex.input.source_id}\n```cobol\n{ex.input.source.strip()}\n```"
+    )
+    prompt = (
+        f"{_SYSTEM}\n\n"
+        f"## Task\n{_TASK_INSTRUCTIONS[ex.task_type]}\n"
+        f"{q_line}\n"
+        f"{context}\n"
+        f"## Your answer\n"
+    )
     response = json.dumps(ex.expected_output, sort_keys=True, ensure_ascii=False)
     return TrainingRecord(
         example_id=ex.example_id,

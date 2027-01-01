@@ -487,6 +487,12 @@ class RealCheckpointProvider(LLMProvider):
                 do_sample=bool(request.temperature),
                 temperature=request.temperature or 1.0,
                 pad_token_id=self._tokenizer.pad_token_id,
+                # This small model degenerates into exact repeated loops
+                # under plain greedy decoding (do_sample=False); both
+                # knobs are deterministic themselves, so they don't
+                # weaken reproducibility at temperature=0.0.
+                repetition_penalty=1.3,
+                no_repeat_ngram_size=3,
             )
         generated = output_ids[0][inputs["input_ids"].shape[1] :]
         text = str(self._tokenizer.decode(generated, skip_special_tokens=True))
