@@ -1,0 +1,21 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RETPOLCY.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-DAYS-SINCE-PURCHASE  PIC 9(3) VALUE 0.
+       01 WS-REFUND-PERCENT       PIC 9(3) VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           PERFORM RATE-REFUND.
+           DISPLAY WS-REFUND-PERCENT.
+           STOP RUN.
+       RATE-REFUND.
+           IF WS-DAYS-SINCE-PURCHASE > 90
+               MOVE 0 TO WS-REFUND-PERCENT
+           ELSE
+               IF WS-DAYS-SINCE-PURCHASE > 30
+                   MOVE 50 TO WS-REFUND-PERCENT
+               ELSE
+                   MOVE 100 TO WS-REFUND-PERCENT
+               END-IF
+           END-IF.

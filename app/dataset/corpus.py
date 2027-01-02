@@ -42,11 +42,13 @@ __all__ = [
     "load_evaluation_corpus",
     "load_phase6_corpus",
     "load_training_corpus",
+    "load_training_corpus_v3",
 ]
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 _SYN_DIR = REPO_ROOT / "data" / "sources" / "phase6"
 _V2_SYN_DIR = REPO_ROOT / "data" / "sources" / "phase6-v2"
+_V3_SYN_DIR = REPO_ROOT / "data" / "sources" / "mmim-v3"
 
 _MIT = "MIT"
 
@@ -501,3 +503,81 @@ def load_evaluation_corpus() -> list[SourceRecord]:
         (r for r in load_phase6_corpus() if r.source_id in BENCHMARK_SOURCE_IDS),
         key=lambda r: r.source_id,
     )
+
+
+#: Additional training-only synthetic programs for ``mmim-v3`` (corpus-size
+#: expansion, not a bug-fix regeneration of ``mmim-v2``). Hand-written for
+#: this repository, MIT-licensed. Each is a small, distinct business
+#: program within the analyzer's already-proven-supported COBOL subset
+#: (nested IF/ELSE, COMPUTE, MOVE) chosen to avoid discovering new parser
+#: gaps -- this cycle is a dataset-size experiment, not a parser-fix cycle.
+#: source_id is ``v3_<filename stem>``.
+# (filename under data/sources/mmim-v3/, difficulty, note)
+_V3_SYNTHETIC: tuple[tuple[str, Difficulty, str], ...] = (
+    ("toll_calculator.cbl", Difficulty.MEDIUM, "vehicle-class toll rate"),
+    ("parking_fee.cbl", Difficulty.MEDIUM, "duration-tiered parking fee"),
+    ("return_policy.cbl", Difficulty.MEDIUM, "days-since-purchase refund percentage"),
+    ("student_gpa.cbl", Difficulty.MEDIUM, "GPA-to-honor-status classification"),
+    ("energy_tariff.cbl", Difficulty.MEDIUM, "usage-tiered electricity tariff"),
+    ("loyalty_points.cbl", Difficulty.MEDIUM, "purchase-amount loyalty point award"),
+    (
+        "shipping_insurance.cbl",
+        Difficulty.DIFFICULT,
+        "declared-value insurance premium tier",
+    ),
+    ("overtime_pay.cbl", Difficulty.MEDIUM, "hours-worked overtime pay calculation"),
+    ("rental_deposit.cbl", Difficulty.MEDIUM, "credit-score rental deposit multiple"),
+    ("currency_fee.cbl", Difficulty.MEDIUM, "exchange-amount tiered fee"),
+    ("seat_upgrade.cbl", Difficulty.DIFFICULT, "loyalty-miles seat upgrade tier"),
+    ("water_usage_fee.cbl", Difficulty.MEDIUM, "usage-tiered water billing"),
+    (
+        "membership_discount.cbl",
+        Difficulty.DIFFICULT,
+        "membership-years renewal discount",
+    ),
+    ("claim_payout.cbl", Difficulty.MEDIUM, "severity-coded claim payout tier"),
+    ("attendance_bonus.cbl", Difficulty.EASY, "days-absent attendance bonus"),
+)
+
+
+def _v3_synthetic_records() -> list[SourceRecord]:
+    records: list[SourceRecord] = []
+    for fname, difficulty, note in _V3_SYNTHETIC:
+        path = _V3_SYN_DIR / fname
+        if not path.exists():
+            continue
+        records.append(
+            SourceRecord(
+                source_id=f"v3_{Path(fname).stem}",
+                source=path.read_text(encoding="utf-8"),
+                provenance=Provenance.SYNTHETIC,
+                license=_MIT,
+                difficulty=difficulty,
+                notes=f"synthetic training-only (mmim-v3 expansion): {note}",
+            )
+        )
+    return records
+
+
+def load_training_corpus_v3() -> list[SourceRecord]:
+    """The expanded benchmark-disjoint training corpus for ``mmim-v3``.
+
+    = :func:`load_training_corpus` (the frozen 45-source ``mmim-v2``
+      corpus, left entirely unmodified) + 15 new synthetic training-only
+      programs (:data:`_V3_SYNTHETIC`).
+
+    This is strictly additive: ``mmim-v2``'s own corpus, dataset files and
+    generator version are never touched by this function or by anything
+    that consumes it. Guarantees
+    ``{r.source_id} ∩ BENCHMARK_SOURCE_IDS == ∅`` and no duplicate
+    source_id.
+    """
+    records = load_training_corpus() + _v3_synthetic_records()
+    overlap = {r.source_id for r in records} & BENCHMARK_SOURCE_IDS
+    if overlap:  # pragma: no cover - defensive; construction prevents this
+        raise AssertionError(f"training corpus overlaps benchmark: {sorted(overlap)}")
+    ids = [r.source_id for r in records]
+    dupes = {i for i in ids if ids.count(i) > 1}
+    if dupes:  # pragma: no cover - defensive; construction prevents this
+        raise AssertionError(f"duplicate source_id in mmim-v3 corpus: {sorted(dupes)}")
+    return sorted(records, key=lambda r: r.source_id)

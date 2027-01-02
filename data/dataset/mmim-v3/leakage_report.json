@@ -1,0 +1,141 @@
+{
+  "error_count": 0,
+  "hits": [
+    {
+      "detail": "",
+      "example_ids": [
+        "modernization_strategy-47b25db8b2b5",
+        "modernization_strategy-8c14c0b47a66",
+        "modernization_strategy-c58011c9ae4c",
+        "modernization_strategy-e206de2e79bb"
+      ],
+      "key": "1b26ca75e70d",
+      "kind": "identical_expected_output",
+      "severity": "warning",
+      "split_a": "train",
+      "split_b": "test"
+    },
+    {
+      "detail": "",
+      "example_ids": [
+        "modernization_strategy-05fbaf10e96d",
+        "modernization_strategy-2c1274d5e336",
+        "modernization_strategy-3e358c8c3c43",
+        "modernization_strategy-5b1fcae2d612",
+        "modernization_strategy-6b4dba7b9524",
+        "modernization_strategy-87a0b6f12582",
+        "modernization_strategy-b53dff2d893d"
+      ],
+      "key": "2f6ca0b1d31d",
+      "kind": "identical_expected_output",
+      "severity": "warning",
+      "split_a": "train",
+      "split_b": "test"
+    },
+    {
+      "detail": "",
+      "example_ids": [
+        "modernization_strategy-28d55a90e56a",
+        "modernization_strategy-2f7da65d0ffd",
+        "modernization_strategy-392ac361605b",
+        "modernization_strategy-5a7ecc763600",
+        "modernization_strategy-73aa2ba6cb08",
+        "modernization_strategy-bf7f95a724fa"
+      ],
+      "key": "ba74aab6bc08",
+      "kind": "identical_expected_output",
+      "severity": "warning",
+      "split_a": "train",
+      "split_b": "test"
+    },
+    {
+      "detail": "",
+      "example_ids": [
+        "modernization_strategy-2cc6a435254a",
+        "modernization_strategy-2de4c546ef0f",
+        "modernization_strategy-7060c49831fc",
+        "modernization_strategy-8c14c0b47a66",
+        "modernization_strategy-c58011c9ae4c"
+      ],
+      "key": "1b26ca75e70d",
+      "kind": "identical_expected_output",
+      "severity": "warning",
+      "split_a": "train",
+      "split_b": "validation"
+    },
+    {
+      "detail": "",
+      "example_ids": [
+        "modernization_strategy-2c1274d5e336",
+        "modernization_strategy-5b1fcae2d612",
+        "modernization_strategy-5bf3f7fd5012",
+        "modernization_strategy-6b4dba7b9524",
+        "modernization_strategy-87a0b6f12582",
+        "modernization_strategy-b53dff2d893d"
+      ],
+      "key": "2f6ca0b1d31d",
+      "kind": "identical_expected_output",
+      "severity": "warning",
+      "split_a": "train",
+      "split_b": "validation"
+    },
+    {
+      "detail": "",
+      "example_ids": [
+        "modernization_strategy-28d55a90e56a",
+        "modernization_strategy-5a7ecc763600",
+        "modernization_strategy-5c0ebe7b4f7c",
+        "modernization_strategy-73aa2ba6cb08",
+        "modernization_strategy-bf7f95a724fa"
+      ],
+      "key": "ba74aab6bc08",
+      "kind": "identical_expected_output",
+      "severity": "warning",
+      "split_a": "train",
+      "split_b": "validation"
+    },
+    {
+      "detail": "",
+      "example_ids": [
+        "modernization_strategy-2cc6a435254a",
+        "modernization_strategy-2de4c546ef0f",
+        "modernization_strategy-47b25db8b2b5",
+        "modernization_strategy-7060c49831fc",
+        "modernization_strategy-e206de2e79bb"
+      ],
+      "key": "1b26ca75e70d",
+      "kind": "identical_expected_output",
+      "severity": "warning",
+      "split_a": "validation",
+      "split_b": "test"
+    },
+    {
+      "detail": "",
+      "example_ids": [
+        "modernization_strategy-05fbaf10e96d",
+        "modernization_strategy-3e358c8c3c43",
+        "modernization_strategy-5bf3f7fd5012"
+      ],
+      "key": "2f6ca0b1d31d",
+      "kind": "identical_expected_output",
+      "severity": "warning",
+      "split_a": "validation",
+      "split_b": "test"
+    },
+    {
+      "detail": "",
+      "example_ids": [
+        "modernization_strategy-2f7da65d0ffd",
+        "modernization_strategy-392ac361605b",
+        "modernization_strategy-5c0ebe7b4f7c"
+      ],
+      "key": "ba74aab6bc08",
+      "kind": "identical_expected_output",
+      "severity": "warning",
+      "split_a": "validation",
+      "split_b": "test"
+    }
+  ],
+  "ok": true,
+  "warning_count": 9
+}
