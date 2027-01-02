@@ -1,0 +1,260 @@
+{
+  "analysis_version": "deterministic-analysis-phases-1-5",
+  "created_at": "2027-01-01T00:00:00Z",
+  "dataset_version": "mmim-v3",
+  "example_count": 466,
+  "generator_version": "mmim-v3-gen-v1",
+  "per_difficulty": {
+    "difficult": 204,
+    "easy": 15,
+    "medium": 247
+  },
+  "per_ground_truth_status": {
+    "deterministic": 464,
+    "executable_verified": 2
+  },
+  "per_provenance": {
+    "deterministic_generated": 464,
+    "reviewed_reference": 2
+  },
+  "per_source_provenance": {
+    "repository_fixture": 22,
+    "synthetic": 444
+  },
+  "per_task": {
+    "business_rule_extraction": 60,
+    "cobol_to_java": 60,
+    "dependency_reasoning": 60,
+    "modernization_strategy": 60,
+    "program_understanding": 60,
+    "risk_classification": 60,
+    "transformation_planning": 60,
+    "validation_reasoning": 46
+  },
+  "skipped": [
+    {
+      "parser_status": {
+        "ast_present": true,
+        "parse_complete": true,
+        "syntax_diagnostic_count": 0,
+        "unsupported_codes": []
+      },
+      "reason": "no_derivable_behavioral_tests",
+      "source_id": "fx_perform_until",
+      "task_type": "validation_reasoning"
+    },
+    {
+      "parser_status": {
+        "ast_present": true,
+        "parse_complete": true,
+        "syntax_diagnostic_count": 0,
+        "unsupported_codes": []
+      },
+      "reason": "no_derivable_behavioral_tests",
+      "source_id": "fx_simple_proc",
+      "task_type": "validation_reasoning"
+    },
+    {
+      "parser_status": {
+        "ast_present": true,
+        "parse_complete": true,
+        "syntax_diagnostic_count": 0,
+        "unsupported_codes": []
+      },
+      "reason": "no_derivable_behavioral_tests",
+      "source_id": "t_dead_code_audit",
+      "task_type": "validation_reasoning"
+    },
+    {
+      "parser_status": {
+        "ast_present": true,
+        "parse_complete": true,
+        "syntax_diagnostic_count": 0,
+        "unsupported_codes": []
+      },
+      "reason": "no_derivable_behavioral_tests",
+      "source_id": "t_goto_spaghetti",
+      "task_type": "validation_reasoning"
+    },
+    {
+      "parser_status": {
+        "ast_present": true,
+        "parse_complete": true,
+        "syntax_diagnostic_count": 2,
+        "unsupported_codes": [
+          "SYN100"
+        ]
+      },
+      "reason": "no_derivable_behavioral_tests",
+      "source_id": "t_inventory_extract",
+      "task_type": "validation_reasoning"
+    },
+    {
+      "parser_status": {
+        "ast_present": true,
+        "parse_complete": true,
+        "syntax_diagnostic_count": 1,
+        "unsupported_codes": [
+          "SYN200"
+        ]
+      },
+      "reason": "no_derivable_behavioral_tests",
+      "source_id": "t_order_hierarchy",
+      "task_type": "validation_reasoning"
+    },
+    {
+      "parser_status": {
+        "ast_present": true,
+        "parse_complete": true,
+        "syntax_diagnostic_count": 1,
+        "unsupported_codes": [
+          "SYN200"
+        ]
+      },
+      "reason": "no_derivable_behavioral_tests",
+      "source_id": "t_table_indexed",
+      "task_type": "validation_reasoning"
+    },
+    {
+      "parser_status": {
+        "ast_present": true,
+        "parse_complete": true,
+        "syntax_diagnostic_count": 0,
+        "unsupported_codes": []
+      },
+      "reason": "no_derivable_behavioral_tests",
+      "source_id": "t_temp_convert",
+      "task_type": "validation_reasoning"
+    },
+    {
+      "parser_status": {
+        "ast_present": true,
+        "parse_complete": true,
+        "syntax_diagnostic_count": 0,
+        "unsupported_codes": []
+      },
+      "reason": "no_derivable_behavioral_tests",
+      "source_id": "v3_energy_tariff",
+      "task_type": "validation_reasoning"
+    },
+    {
+      "parser_status": {
+        "ast_present": true,
+        "parse_complete": true,
+        "syntax_diagnostic_count": 0,
+        "unsupported_codes": []
+      },
+      "reason": "no_derivable_behavioral_tests",
+      "source_id": "v3_loyalty_points",
+      "task_type": "validation_reasoning"
+    },
+    {
+      "parser_status": {
+        "ast_present": true,
+        "parse_complete": true,
+        "syntax_diagnostic_count": 0,
+        "unsupported_codes": []
+      },
+      "reason": "no_derivable_behavioral_tests",
+      "source_id": "v3_overtime_pay",
+      "task_type": "validation_reasoning"
+    },
+    {
+      "parser_status": {
+        "ast_present": true,
+        "parse_complete": true,
+        "syntax_diagnostic_count": 0,
+        "unsupported_codes": []
+      },
+      "reason": "no_derivable_behavioral_tests",
+      "source_id": "v3_rental_deposit",
+      "task_type": "validation_reasoning"
+    },
+    {
+      "parser_status": {
+        "ast_present": true,
+        "parse_complete": true,
+        "syntax_diagnostic_count": 0,
+        "unsupported_codes": []
+      },
+      "reason": "no_derivable_behavioral_tests",
+      "source_id": "v3_toll_calculator",
+      "task_type": "validation_reasoning"
+    },
+    {
+      "parser_status": {
+        "ast_present": true,
+        "parse_complete": true,
+        "syntax_diagnostic_count": 0,
+        "unsupported_codes": []
+      },
+      "reason": "no_derivable_behavioral_tests",
+      "source_id": "v3_water_usage_fee",
+      "task_type": "validation_reasoning"
+    }
+  ],
+  "skipped_count": 14,
+  "source_count": 60,
+  "source_ids": [
+    "fx_combined",
+    "fx_perform_until",
+    "fx_simple_proc",
+    "t_account_eligibility",
+    "t_account_validate",
+    "t_batch_acct_update",
+    "t_billing_engine",
+    "t_bonus_calc",
+    "t_condition_names_88",
+    "t_credit_approval",
+    "t_credit_limit",
+    "t_customer_record",
+    "t_daily_trans_report",
+    "t_dead_code_audit",
+    "t_discount_tier",
+    "t_fallthrough_flow",
+    "t_fraud_pipeline",
+    "t_goto_spaghetti",
+    "t_grade_letter",
+    "t_insurance_claim",
+    "t_interest_accrue",
+    "t_inventory_extract",
+    "t_inventory_reorder",
+    "t_late_fee",
+    "t_loan_balance",
+    "t_loan_underwrite",
+    "t_mortgage_service",
+    "t_order_hierarchy",
+    "t_overdraft_fee",
+    "t_packed_decimal",
+    "t_payment_gateway",
+    "t_payroll_deduct",
+    "t_payroll_file_post",
+    "t_payroll_net_pay",
+    "t_policy_redefines",
+    "t_pricing_tier",
+    "t_reorder_point",
+    "t_shared_state_hazard",
+    "t_shipping_zone",
+    "t_stock_alert",
+    "t_table_indexed",
+    "t_tax_withhold",
+    "t_temp_convert",
+    "t_transitive_fx",
+    "t_vacation_accrual",
+    "v3_attendance_bonus",
+    "v3_claim_payout",
+    "v3_currency_fee",
+    "v3_energy_tariff",
+    "v3_loyalty_points",
+    "v3_membership_discount",
+    "v3_overtime_pay",
+    "v3_parking_fee",
+    "v3_rental_deposit",
+    "v3_return_policy",
+    "v3_seat_upgrade",
+    "v3_shipping_insurance",
+    "v3_student_gpa",
+    "v3_toll_calculator",
+    "v3_water_usage_fee"
+  ]
+}

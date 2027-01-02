@@ -686,6 +686,19 @@ MMIM_GENERATOR_VERSION_V26: str = "mmim-gen-v26"
 #: taxonomy are unchanged; ``dataset_version`` stays ``"mmim-v2"``.
 MMIM_GENERATOR_VERSION_V27: str = "mmim-gen-v27"
 
+#: ``mmim-v3`` -- a corpus-SIZE expansion, not a bug-fix regeneration of
+#: ``mmim-v2``. Same pattern as the ``mmim-v1`` -> ``mmim-v2`` jump: a new,
+#: parallel ``dataset_version`` namespace for a larger training corpus
+#: (``app.dataset.corpus.load_training_corpus_v3`` = the frozen 45-source
+#: ``mmim-v2`` corpus, untouched, plus 15 new synthetic training-only
+#: programs), built with the same generator/builder code
+#: (``MMIMDatasetBuilder(strict_eligibility=True)``) and the same 8-task
+#: contract. ``mmim-v2`` (corpus, dataset files, generator version) is
+#: never written to by this version's existence. See
+#: ``docs/MMIM_V3_CORPUS_EXPANSION.md``.
+MMIM_DATASET_VERSION_V3: str = "mmim-v3"
+MMIM_V3_GENERATOR_VERSION: str = "mmim-v3-gen-v1"
+
 __all__ = [
     "ANALYSIS_VERSION",
     "BENCHMARK_VERSION",
@@ -694,6 +707,7 @@ __all__ = [
     "GENERATOR_VERSION",
     "MMIM_DATASET_VERSION",
     "MMIM_DATASET_VERSION_V2",
+    "MMIM_DATASET_VERSION_V3",
     "MMIM_GENERATOR_VERSION",
     "MMIM_GENERATOR_VERSION_V2",
     "MMIM_GENERATOR_VERSION_V3",
@@ -721,6 +735,7 @@ __all__ = [
     "MMIM_GENERATOR_VERSION_V25",
     "MMIM_GENERATOR_VERSION_V26",
     "MMIM_GENERATOR_VERSION_V27",
+    "MMIM_V3_GENERATOR_VERSION",
     "MMIM_PROMPT_VERSION",
     "MMIM_PROMPT_VERSION_V2",
     "PROMPT_VERSION",

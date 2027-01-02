@@ -1,0 +1,21 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WATERFEE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-GALLONS-USED  PIC 9(6) VALUE 0.
+       01 WS-BILL-AMOUNT   PIC 9(6) VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           PERFORM RATE-WATER.
+           DISPLAY WS-BILL-AMOUNT.
+           STOP RUN.
+       RATE-WATER.
+           IF WS-GALLONS-USED > 10000
+               COMPUTE WS-BILL-AMOUNT = WS-GALLONS-USED * 3
+           ELSE
+               IF WS-GALLONS-USED > 3000
+                   COMPUTE WS-BILL-AMOUNT = WS-GALLONS-USED * 2
+               ELSE
+                   COMPUTE WS-BILL-AMOUNT = WS-GALLONS-USED * 1
+               END-IF
+           END-IF.

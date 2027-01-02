@@ -1,0 +1,22 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RENTDEP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-CREDIT-SCORE  PIC 9(3) VALUE 0.
+       01 WS-MONTHLY-RENT  PIC 9(5) VALUE 0.
+       01 WS-DEPOSIT       PIC 9(6) VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           PERFORM RATE-DEPOSIT.
+           DISPLAY WS-DEPOSIT.
+           STOP RUN.
+       RATE-DEPOSIT.
+           IF WS-CREDIT-SCORE >= 700
+               COMPUTE WS-DEPOSIT = WS-MONTHLY-RENT * 1
+           ELSE
+               IF WS-CREDIT-SCORE >= 600
+                   COMPUTE WS-DEPOSIT = WS-MONTHLY-RENT * 2
+               ELSE
+                   COMPUTE WS-DEPOSIT = WS-MONTHLY-RENT * 3
+               END-IF
+           END-IF.

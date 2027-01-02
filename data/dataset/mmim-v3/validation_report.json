@@ -1,0 +1,11 @@
+{
+  "dataset_version": "mmim-v3",
+  "error_count": 0,
+  "issues": [],
+  "ok": true,
+  "path": "D:\\Documents\\Projects\\mainframe-modernization-assistant\\data\\dataset\\mmim-v3\\all.jsonl",
+  "secret_findings": [],
+  "total": 466,
+  "valid": 466,
+  "warning_count": 0
+}

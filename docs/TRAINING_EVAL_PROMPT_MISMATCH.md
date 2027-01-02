@@ -219,13 +219,70 @@ underlying reason.
   attempted without separate hardware, and Section 7's `highcap` crash is
   a concrete demonstration of that ceiling already biting at a much
   smaller capacity increase.
-- **More training data** (more than 226 examples / 29 sources) was not
-  attempted — generating a meaningfully larger, still benchmark-disjoint
-  mmim-v2-style corpus is a separate, open-ended dataset-generation task,
-  not a training-config change.
+- ~~**More training data**~~ — attempted; see Section 9.
 - **Chat-template formatting** (`tokenizer.apply_chat_template`) was
   considered and explicitly not changed: both training and inference
   already skip it consistently on both sides, so it is not a
   train/inference mismatch, only a possible (unconfirmed) missed
   opportunity to use the base model's native instruct formatting. Left
   for a future, separate investigation if a larger retrain is undertaken.
+
+## 9. Follow-up: does more training data help? (`mmim-v3`, `mmim-v3-smol-run1`)
+
+`docs/MMIM_V3_CORPUS_EXPANSION.md` expanded the training corpus 45 → 60
+sources (15 new, hand-written, benchmark-disjoint synthetic COBOL
+programs), growing the `train` split 226 → 319 examples (+41%).
+`mmim-v2` itself — corpus, dataset files, generator version — is
+untouched; `mmim-v3` is a new, parallel `dataset_version`, the same
+pattern the original `mmim-v1` → `mmim-v2` jump used.
+
+`configs/training/finetune-mmim-v3-smol.yaml` is byte-identical to
+`finetune-mmim-v2-smol.yaml` in every hyperparameter (same base model,
+LoRA rank 8/alpha 16/4 attention modules, 3 epochs, same seed/lr/batch
+size/`max_sequence_length`) — only `dataset_version` and
+`dataset_manifest_hash` differ, isolating the dataset as the sole
+changed variable.
+
+| metric | `run2` (226 examples) | `midcap-run1` (226 examples, rank 16) | `mmim-v3-smol-run1` (319 examples) |
+|---|---|---|---|
+| pass_rate | 0.0455 | 0.0455 | 0.0455 |
+| hallucination_rate | 0.9545 | 0.9545 | 0.9545 |
+| parse_failure_rate | 0.6364 | 0.5909 | **0.6818** |
+
+41% more training data did not help — `pass_rate`/`hallucination_rate`
+are identical to both prior `mmim-v2` runs, and `parse_failure_rate`
+moved in the **wrong** direction (one more of the 22 benchmark examples
+now fails to parse than in `run2`). Registered: `VALIDATED` /
+`INCONCLUSIVE`, same stated reason (parse-failure rate 0.68 exceeds the
+0.25 usability threshold).
+
+Compared against the un-tuned base model itself
+(`reports/baseline-eval/benchmark-v1/raw`, `parse_failure_rate` 0.0,
+`pass_rate` 0.4091), every fine-tuned variant across all four runs
+(`run1`, `run2`, `midcap-run1`, `mmim-v3-smol-run1`) is *worse* on
+`pass_rate` and `parse_failure_rate` than simply not fine-tuning at all —
+the base model's raw instruction-following on this benchmark already
+beats anything this 135M/LoRA/this-much-data combination has produced so
+far; fine-tuning has only ever moved `hallucination_rate` in the right
+direction (1.0 → ~0.95), marginally.
+
+**Conclusion of this follow-up:** four independent experiments now agree
+— prompt-template alignment (Section 5), LoRA capacity (Section 7), and
+training-data volume (this section) have each been tried in isolation
+and none closes the gap, or even reliably moves it in the right
+direction. The remaining, larger lever (a bigger base model) is the one
+still blocked by this machine's RAM, per Section 8. Until that is
+available, the honest status of the `mmim-v2`/`mmim-v3` fine-tuning line
+is: **no variant tried so far beats the un-tuned base model on this
+benchmark.**
+
+**Side-finding (reproduced and reported, not fixed):** building `mmim-v2`'s
+own frozen corpus through the *current* generator code (same
+`mmim-gen-v27` label) no longer reproduces its own frozen `all.jsonl` for
+one source (`t_inventory_reorder` gains a real `VALIDATION_REASONING`
+example that the frozen file records as skipped) — traced to commit
+`b299992` (behavioral-extraction fix), which landed after `mmim-v2`'s
+last regeneration and was never followed by a corresponding
+`mmim-gen-v28` rebuild. See `docs/MMIM_V3_CORPUS_EXPANSION.md` §5 for the
+full reproduction. Not fixed here — regenerating `mmim-v2` is a separate,
+explicit decision.
